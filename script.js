@@ -207,12 +207,18 @@ function fetchAndParseCsv() {
 // WRITE BACK (UPDATE VIA SHEETDB)
 // --------------------
 function patchRowByUid(uid, updatesObj) {
-  const query = toQueryString(updatesObj);
-  const url = `${SHEETDB_API_BASE_URL}/${encodeURIComponent(UID_COLUMN_NAME)}/${encodeURIComponent(uid)}${query ? '?' + query : ''}`;
+  const url = `${SHEETDB_API_BASE_URL}/${encodeURIComponent(UID_COLUMN_NAME)}/${encodeURIComponent(uid)}`;
+
+  console.log("SheetDB PATCH URL:", url);
+  console.log("SheetDB PATCH body:", JSON.stringify(updatesObj));
 
   return fetch(url, {
     method: 'PATCH',
-    mode: 'cors'
+    mode: 'cors',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(updatesObj)
   }).then(res => {
     if (!res.ok) throw new Error(`SheetDB update failed (HTTP ${res.status})`);
     return res.json();
